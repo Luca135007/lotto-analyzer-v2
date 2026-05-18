@@ -1,0 +1,27 @@
+version: "3.9"
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: lotto_pg
+    environment:
+      POSTGRES_DB: lotto
+      POSTGRES_USER: lotto_user
+      POSTGRES_PASSWORD: changeme
+    ports: ["5432:5432"]
+    volumes:
+      - lotto_pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    depends_on: [postgres]
+    environment:
+      DB_HOST: postgres
+      DB_NAME: lotto
+      DB_USER: lotto_user
+      DB_PASSWORD: changeme
+
+volumes:
+  lotto_pgdata:
